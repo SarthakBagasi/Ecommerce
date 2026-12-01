@@ -34,11 +34,9 @@ export async function POST(req: NextRequest) {
       .digest("hex");
 
     if (generated_signature !== razorpay_signature) {
-      require('fs').appendFileSync('verify_debug.log', `Signature mismatch!\nGenerated: ${generated_signature}\nReceived: ${razorpay_signature}\n`);
+      console.error("Razorpay payment signature mismatch");
       return NextResponse.json({ error: "Invalid payment signature" }, { status: 400 });
     }
-
-    require('fs').appendFileSync('verify_debug.log', `Signature matched!\n`);
 
     // 3. Recompute authoritative USD order totals from catalog/DB
     let pricedItems;
@@ -74,12 +72,9 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (orderError) {
-      require('fs').appendFileSync('verify_debug.log', `Order insert error: ${JSON.stringify(orderError)}\n`);
       console.error("Order insertion error:", orderError);
       return NextResponse.json({ error: "Failed to save order record", details: orderError }, { status: 500 });
     }
-
-    require('fs').appendFileSync('verify_debug.log', `Order inserted! ID: ${orderData.id}\n`);
 
     // 6. Store the order items with server-verified USD unit prices
     const orderItemsToInsert = pricedItems.map((item) => ({
@@ -94,12 +89,10 @@ export async function POST(req: NextRequest) {
       .insert(orderItemsToInsert);
 
     if (itemsError) {
-      require('fs').appendFileSync('verify_debug.log', `Items insert error: ${JSON.stringify(itemsError)}\n`);
       console.error("Order items insertion error:", itemsError);
       return NextResponse.json({ error: "Failed to save order items", details: itemsError }, { status: 500 });
     }
 
-    require('fs').appendFileSync('verify_debug.log', `Verification successful!\n`);
     return NextResponse.json({ success: true, orderId: orderData.id });
     
   } catch (error: any) {
