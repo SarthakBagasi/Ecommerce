@@ -68,17 +68,17 @@
 
 ```mermaid
 flowchart LR
-    A[Browse /shop or /collections] --> B{Signed In?}
-    B -- No --> C[Redirect to /login?next=...]
-    C --> D[Supabase Auth / Google OAuth]
+    A["Browse /shop or /collections"] --> B{"Signed In?"}
+    B -- "No" --> C["Redirect to /login"]
+    C --> D["Supabase Auth / Google OAuth"]
     D --> A
-    B -- Yes --> E[Add to Cart]
-    E --> F[/checkout USD Subtotal & INR Total]
-    F --> G[POST /api/razorpay Server-Priced INR Order]
-    G --> H[Razorpay Checkout Modal]
-    H --> I[POST /api/razorpay/verify HMAC SHA-256]
-    I --> J[(Supabase orders & order_items)]
-    J --> K[/account Order History & Digital Vault]
+    B -- "Yes" --> E["Add to Cart"]
+    E --> F["/checkout (USD Subtotal & INR Total)"]
+    F --> G["POST /api/razorpay (Server-Priced INR Order)"]
+    G --> H["Razorpay Checkout Modal"]
+    H --> I["POST /api/razorpay/verify (HMAC SHA-256)"]
+    I --> J[("Supabase orders & order_items")]
+    J --> K["/account (Order History & Digital Vault)"]
 ```
 
 ---
