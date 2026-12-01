@@ -37,3 +37,4 @@ kinetic/.next/
 kinetic/out/
 kinetic/build/
 kinetic/.env*
+*.log
