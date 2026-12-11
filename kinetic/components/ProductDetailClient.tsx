@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useCart } from "@/context/CartContext";
 import type { CatalogProduct } from "@/lib/products";
 import { convertUsdToInr, formatInr } from "@/lib/currency";
+import { openStudioAI } from "@/lib/ai-client";
 
 export default function ProductDetailClient({
   product,
@@ -67,6 +68,20 @@ export default function ProductDetailClient({
       <p className="text-xs font-mono text-neutral-500">
         Estimated checkout payable: {formatInr(totalInr)} INR via Razorpay
       </p>
+
+      <button
+        type="button"
+        onClick={() =>
+          openStudioAI({
+            tab: "copilot",
+            prompt: `Is ${product.name} (${product.priceFormatted}) right for my setup? Compare it with alternatives and tell me what pairs well with it.`,
+          })
+        }
+        className="w-full py-3.5 px-6 rounded-xl bg-white/[0.03] hover:bg-[#007AFF]/15 border border-white/10 hover:border-[#007AFF]/40 text-xs font-mono uppercase tracking-widest text-neutral-300 hover:text-white transition-colors flex items-center justify-between cursor-pointer"
+      >
+        <span>Ask AI if this fits my setup</span>
+        <span className="text-[#007AFF]">&rarr;</span>
+      </button>
     </div>
   );
 }

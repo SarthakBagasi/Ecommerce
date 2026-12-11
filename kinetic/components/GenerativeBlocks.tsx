@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { formatInr, formatUsd } from "@/lib/currency";
@@ -8,21 +9,29 @@ import type { CatalogProduct } from "@/lib/products";
 
 export default function GenerativeBlocks({
   blocks,
+  onNavigate,
 }: {
   blocks: GenerativeBlock[];
+  onNavigate?: () => void;
 }) {
   const { addToCart, toggleCart, isCartOpen } = useCart();
+  const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
 
   const handleAddSingle = async (product: CatalogProduct) => {
+    const id = product.id.toString();
     const added = await addToCart({
-      id: product.id.toString(),
+      id,
       name: product.name,
       price: product.priceFormatted,
       quantity: 1,
       image: product.image,
     });
-    if (added && !isCartOpen) {
-      toggleCart();
+    if (added) {
+      setRecentlyAddedId(id);
+      setTimeout(() => setRecentlyAddedId(null), 1500);
+      if (!isCartOpen) {
+        toggleCart();
+      }
     }
   };
 
@@ -53,60 +62,62 @@ export default function GenerativeBlocks({
           return (
             <div
               key={`products-${index}`}
-              className="bg-[#090A0F] border border-white/10 rounded-2xl p-5 space-y-4"
+              className="bg-[#0B0C10] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4"
             >
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#007AFF]">
                   {block.title}
                 </span>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
-                  Catalog Tool
-                </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {block.products.map((product) => (
-                  <div
-                    key={product.id}
-                    className="flex gap-4 p-3 rounded-xl bg-white/[0.02] border border-white/10 hover:border-[#007AFF]/40 transition-colors"
-                  >
-                    <Link
-                      href={`/shop/${product.slug}`}
-                      className="w-16 h-16 rounded-lg overflow-hidden bg-black flex-shrink-0 border border-white/10"
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {block.products.map((product) => {
+                  const isAdded = recentlyAddedId === product.id.toString();
+                  return (
+                    <div
+                      key={product.id}
+                      className="flex gap-3.5 p-3 rounded-xl bg-white/[0.02] border border-white/10 hover:border-[#007AFF]/40 transition-colors"
                     >
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="w-full h-full object-cover"
-                      />
-                    </Link>
-                    <div className="flex-1 min-w-0 flex flex-col justify-between">
-                      <div>
-                        <p className="text-[10px] font-mono uppercase tracking-widest text-cyan-400">
-                          {product.category}
-                        </p>
-                        <Link
-                          href={`/shop/${product.slug}`}
-                          className="text-sm font-semibold text-white hover:text-[#007AFF] transition-colors block truncate"
-                        >
-                          {product.name}
-                        </Link>
-                      </div>
-                      <div className="flex items-center justify-between pt-2">
-                        <span className="font-mono text-sm font-bold text-white">
-                          {product.priceFormatted}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleAddSingle(product)}
-                          className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-[#007AFF] border border-white/10 hover:border-[#007AFF] text-[10px] font-bold uppercase tracking-widest text-white transition-colors cursor-pointer"
-                        >
-                          Add +
-                        </button>
+                      <Link
+                        href={`/shop/${product.slug}`}
+                        onClick={onNavigate}
+                        className="w-16 h-16 rounded-lg overflow-hidden bg-black flex-shrink-0 border border-white/10"
+                      >
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </Link>
+                      <div className="flex-1 min-w-0 flex flex-col justify-between">
+                        <div>
+                          <p className="text-[10px] font-mono uppercase tracking-widest text-cyan-400">
+                            {product.category}
+                          </p>
+                          <Link
+                            href={`/shop/${product.slug}`}
+                            onClick={onNavigate}
+                            className="text-sm font-semibold text-white hover:text-[#007AFF] transition-colors block truncate"
+                          >
+                            {product.name}
+                          </Link>
+                        </div>
+                        <div className="flex items-center justify-between pt-2">
+                          <span className="font-mono text-sm font-bold text-white">
+                            {product.priceFormatted}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleAddSingle(product)}
+                            className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-[#007AFF] border border-white/10 hover:border-[#007AFF] text-[10px] font-bold uppercase tracking-widest text-white transition-colors cursor-pointer"
+                          >
+                            {isAdded ? "Added ✓" : "Add +"}
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           );
@@ -114,22 +125,17 @@ export default function GenerativeBlocks({
 
         if (block.type === "comparison") {
           const specLabels = Array.from(
-            new Set(
-              block.products.flatMap((p) => p.specs.map((s) => s.label))
-            )
+            new Set(block.products.flatMap((p) => p.specs.map((s) => s.label)))
           );
 
           return (
             <div
               key={`comparison-${index}`}
-              className="bg-[#090A0F] border border-white/10 rounded-2xl overflow-hidden"
+              className="bg-[#0B0C10] border border-white/10 rounded-2xl overflow-hidden"
             >
-              <div className="px-5 py-3.5 border-b border-white/10 bg-white/[0.02] flex items-center justify-between">
+              <div className="px-5 py-3.5 border-b border-white/10 bg-white/[0.02]">
                 <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#007AFF]">
-                  Side-by-Side Spec Matrix
-                </span>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
-                  Compare Tool
+                  Spec Comparison
                 </span>
               </div>
 
@@ -137,13 +143,14 @@ export default function GenerativeBlocks({
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-white/10">
-                      <th className="p-4 font-mono uppercase tracking-widest text-neutral-500 w-36">
-                        Spec
+                      <th className="p-4 font-mono uppercase tracking-widest text-neutral-500 w-32">
+                        Feature
                       </th>
                       {block.products.map((product) => (
-                        <th key={product.id} className="p-4 min-w-[160px]">
+                        <th key={product.id} className="p-4 min-w-[150px]">
                           <Link
                             href={`/shop/${product.slug}`}
+                            onClick={onNavigate}
                             className="text-sm font-semibold text-white hover:text-[#007AFF] transition-colors block"
                           >
                             {product.name}
@@ -188,19 +195,22 @@ export default function GenerativeBlocks({
                     ))}
                     <tr>
                       <td className="p-4 font-mono uppercase tracking-wider text-neutral-500">
-                        Action
+                        Quick Add
                       </td>
-                      {block.products.map((product) => (
-                        <td key={product.id} className="p-4">
-                          <button
-                            type="button"
-                            onClick={() => handleAddSingle(product)}
-                            className="px-3 py-2 rounded-lg bg-[#007AFF]/15 hover:bg-[#007AFF] border border-[#007AFF]/40 text-[#007AFF] hover:text-white text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer"
-                          >
-                            Add to Cart
-                          </button>
-                        </td>
-                      ))}
+                      {block.products.map((product) => {
+                        const isAdded = recentlyAddedId === product.id.toString();
+                        return (
+                          <td key={product.id} className="p-4">
+                            <button
+                              type="button"
+                              onClick={() => handleAddSingle(product)}
+                              className="px-3 py-2 rounded-lg bg-[#007AFF]/15 hover:bg-[#007AFF] border border-[#007AFF]/40 text-[#007AFF] hover:text-white text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer"
+                            >
+                              {isAdded ? "Added ✓" : "Add to Cart"}
+                            </button>
+                          </td>
+                        );
+                      })}
                     </tr>
                   </tbody>
                 </table>
@@ -213,12 +223,12 @@ export default function GenerativeBlocks({
           return (
             <div
               key={`kit-${index}`}
-              className="bg-[#090A0F] border border-[#007AFF]/30 rounded-2xl p-5 space-y-5 shadow-[0_0_30px_rgba(0,122,255,0.08)]"
+              className="bg-[#0B0C10] border border-[#007AFF]/35 rounded-2xl p-5 space-y-5 shadow-[0_0_30px_rgba(0,122,255,0.08)]"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#007AFF]">
-                    Verified Hardware Bundle
+                    Recommended Setup Bundle
                   </span>
                   <h4 className="text-lg font-bold text-white mt-1">
                     {block.title}
@@ -258,6 +268,7 @@ export default function GenerativeBlocks({
                         </span>
                         <Link
                           href={`/shop/${product.slug}`}
+                          onClick={onNavigate}
                           className="text-sm font-semibold text-white hover:text-[#007AFF] transition-colors truncate block"
                         >
                           {product.name}
@@ -278,7 +289,7 @@ export default function GenerativeBlocks({
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-white/10">
                 <span className="text-[11px] font-mono text-neutral-500">
-                  Rate: 1 USD = ₹{block.exchangeRate.toFixed(2)} INR
+                  1 USD = ₹{block.exchangeRate.toFixed(2)} INR at checkout
                 </span>
                 <button
                   type="button"
@@ -303,16 +314,11 @@ export default function GenerativeBlocks({
           return (
             <div
               key={`warranties-${index}`}
-              className="bg-[#090A0F] border border-white/10 rounded-2xl p-5 space-y-4"
+              className="bg-[#0B0C10] border border-white/10 rounded-2xl p-5 space-y-4"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#007AFF]">
-                  Digital Vault Warranties
-                </span>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
-                  Supabase Auth
-                </span>
-              </div>
+              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#007AFF] block">
+                Your Registered Warranties
+              </span>
 
               {!block.authenticated ? (
                 <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -321,6 +327,7 @@ export default function GenerativeBlocks({
                   </p>
                   <Link
                     href="/login?next=/studio-ai"
+                    onClick={onNavigate}
                     className="px-4 py-2 rounded-lg bg-[#007AFF] hover:bg-blue-600 text-white text-[10px] font-bold uppercase tracking-widest text-center transition-colors"
                   >
                     Sign In
@@ -360,29 +367,42 @@ export default function GenerativeBlocks({
         }
 
         if (block.type === "desk_audit") {
+          const scoreColor =
+            block.efficiencyScore >= 80
+              ? "bg-emerald-500"
+              : block.efficiencyScore >= 60
+                ? "bg-[#007AFF]"
+                : "bg-amber-500";
+
           return (
             <div
               key={`audit-${index}`}
-              className="bg-[#090A0F] border border-[#007AFF]/30 rounded-2xl p-6 space-y-6 shadow-[0_0_40px_rgba(0,122,255,0.08)]"
+              className="bg-[#0B0C10] border border-[#007AFF]/35 rounded-2xl p-5 sm:p-6 space-y-6 shadow-[0_0_40px_rgba(0,122,255,0.08)]"
             >
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#007AFF]">
-                    Vision Desk Audit Report
+                    Workspace Report
                   </span>
                   <h3 className="text-xl font-bold text-white mt-1">
-                    Profile: {block.workspaceStyle}
+                    {block.workspaceStyle} Setup
                   </h3>
                 </div>
 
-                <div className="flex items-center gap-3 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5">
-                  <div className="text-right">
-                    <span className="block text-[10px] font-mono uppercase tracking-widest text-neutral-500">
+                <div className="min-w-[160px] bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 space-y-1.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-400">
                       Efficiency Score
                     </span>
-                    <span className="text-xl font-mono font-bold text-[#007AFF]">
+                    <span className="text-lg font-mono font-bold text-white">
                       {block.efficiencyScore}/100
                     </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full ${scoreColor} rounded-full transition-all duration-700`}
+                      style={{ width: `${block.efficiencyScore}%` }}
+                    />
                   </div>
                 </div>
               </div>
@@ -394,7 +414,7 @@ export default function GenerativeBlocks({
               {block.detectedDevices.length > 0 && (
                 <div className="space-y-2">
                   <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-neutral-500 block">
-                    Detected Hardware
+                    Detected in Photo
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {block.detectedDevices.map((device) => (
@@ -412,7 +432,7 @@ export default function GenerativeBlocks({
               {block.findings.length > 0 && (
                 <div className="space-y-2">
                   <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-neutral-500 block">
-                    Audit Findings
+                    What Can Improve
                   </span>
                   <ul className="space-y-1.5">
                     {block.findings.map((finding) => (
@@ -430,79 +450,82 @@ export default function GenerativeBlocks({
 
               <div className="space-y-3 pt-2 border-t border-white/10">
                 <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#007AFF] block">
-                  Recommended KINETIC Upgrades
+                  Recommended Upgrades
                 </span>
 
                 <div className="space-y-3">
-                  {block.recommendations.map(({ product, reason, priority }) => (
-                    <div
-                      key={product.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/10"
-                    >
-                      <div className="flex items-start gap-4 min-w-0">
-                        <Link
-                          href={`/shop/${product.slug}`}
-                          className="w-14 h-14 rounded-lg overflow-hidden bg-black border border-white/10 flex-shrink-0"
-                        >
-                          <img
-                            src={product.image}
-                            alt={product.name}
-                            className="w-full h-full object-cover"
-                          />
-                        </Link>
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <Link
-                              href={`/shop/${product.slug}`}
-                              className="text-sm font-semibold text-white hover:text-[#007AFF] transition-colors"
-                            >
-                              {product.name}
-                            </Link>
-                            <span
-                              className={`px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-widest border ${
-                                priority === "essential"
-                                  ? "bg-[#007AFF]/15 border-[#007AFF]/40 text-[#007AFF]"
-                                  : "bg-white/5 border-white/15 text-neutral-400"
-                              }`}
-                            >
-                              {priority}
-                            </span>
+                  {block.recommendations.map(({ product, reason, priority }) => {
+                    const isAdded = recentlyAddedId === product.id.toString();
+                    return (
+                      <div
+                        key={product.id}
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/10"
+                      >
+                        <div className="flex items-start gap-4 min-w-0">
+                          <Link
+                            href={`/shop/${product.slug}`}
+                            onClick={onNavigate}
+                            className="w-14 h-14 rounded-lg overflow-hidden bg-black border border-white/10 flex-shrink-0"
+                          >
+                            <img
+                              src={product.image}
+                              alt={product.name}
+                              className="w-full h-full object-cover"
+                            />
+                          </Link>
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <Link
+                                href={`/shop/${product.slug}`}
+                                onClick={onNavigate}
+                                className="text-sm font-semibold text-white hover:text-[#007AFF] transition-colors"
+                              >
+                                {product.name}
+                              </Link>
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-widest border ${
+                                  priority === "essential"
+                                    ? "bg-[#007AFF]/15 border-[#007AFF]/40 text-[#007AFF]"
+                                    : "bg-white/5 border-white/15 text-neutral-400"
+                                }`}
+                              >
+                                {priority}
+                              </span>
+                            </div>
+                            <p className="text-xs text-neutral-400 font-light leading-relaxed">
+                              {reason}
+                            </p>
                           </div>
-                          <p className="text-xs text-neutral-400 font-light leading-relaxed">
-                            {reason}
-                          </p>
+                        </div>
+
+                        <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 flex-shrink-0">
+                          <span className="font-mono font-bold text-sm text-white">
+                            {product.priceFormatted}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleAddSingle(product)}
+                            className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-[#007AFF] border border-white/10 hover:border-[#007AFF] text-[10px] font-bold uppercase tracking-widest text-white transition-colors cursor-pointer"
+                          >
+                            {isAdded ? "Added ✓" : "Add +"}
+                          </button>
                         </div>
                       </div>
-
-                      <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 flex-shrink-0">
-                        <span className="font-mono font-bold text-sm text-white">
-                          {product.priceFormatted}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleAddSingle(product)}
-                          className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-[#007AFF] border border-white/10 hover:border-[#007AFF] text-[10px] font-bold uppercase tracking-widest text-white transition-colors cursor-pointer"
-                        >
-                          Add +
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-white/10">
-                <div>
-                  <p className="text-xs font-mono text-neutral-400">
-                    Full Upgrade Total:{" "}
-                    <span className="text-white font-bold">
-                      {formatUsd(block.totalUsd)}
-                    </span>{" "}
-                    <span className="text-neutral-500">
-                      (≈ {formatInr(block.totalInr)} INR)
-                    </span>
-                  </p>
-                </div>
+                <p className="text-xs font-mono text-neutral-400">
+                  Bundle Total:{" "}
+                  <span className="text-white font-bold">
+                    {formatUsd(block.totalUsd)}
+                  </span>{" "}
+                  <span className="text-neutral-500">
+                    (≈ {formatInr(block.totalInr)} INR)
+                  </span>
+                </p>
                 <button
                   type="button"
                   onClick={() =>
@@ -515,7 +538,7 @@ export default function GenerativeBlocks({
                   }
                   className="px-5 py-3 rounded-xl bg-[#007AFF] hover:bg-blue-600 text-white text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer"
                 >
-                  Add Audit Kit to Cart
+                  Add Upgrade Kit to Cart
                 </button>
               </div>
             </div>

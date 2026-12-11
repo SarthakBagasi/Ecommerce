@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 import { CATALOG_PRODUCTS, toProductSlug } from '@/lib/products';
+import { openStudioAI } from '@/lib/ai-client';
 
 const categories = ["All", "Hubs & Docks", "Power", "Cables", "Protection"];
 
@@ -112,6 +113,33 @@ function ShopContent() {
 
           {/* Product Grid */}
           <div className="flex-1">
+            {/* Compact AI Assistant Strip */}
+            <div className="mb-8 p-4 sm:p-5 rounded-2xl bg-[#090A0F]/80 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#007AFF] block">
+                  KINETIC Studio AI
+                </span>
+                <p className="text-sm text-neutral-300 font-light">
+                  Unsure what fits your laptop or desk? Let our AI build a kit or scan a photo of your setup.
+                </p>
+              </div>
+              <div className="flex items-center gap-2.5 flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={() => openStudioAI({ tab: "copilot" })}
+                  className="px-4 py-2.5 rounded-xl bg-[#007AFF] hover:bg-blue-600 text-white text-[11px] font-bold uppercase tracking-widest transition-colors cursor-pointer"
+                >
+                  Ask Copilot
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openStudioAI({ tab: "desk-audit" })}
+                  className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white text-[11px] font-bold uppercase tracking-widest transition-colors cursor-pointer"
+                >
+                  Desk Audit
+                </button>
+              </div>
+            </div>
             
             {recommendedFor && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-8 flex items-center gap-4">

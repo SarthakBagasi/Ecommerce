@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import CommandPalette from "@/components/CommandPalette";
 import { CartProvider } from "@/context/CartContext";
 import CartDrawer from "@/components/CartDrawer";
+import StudioAIDrawer from "@/components/StudioAIDrawer";
 import SmoothScroll from "@/components/SmoothScroll";
 import Script from "next/script";
 
@@ -38,6 +39,7 @@ export default function RootLayout({
             <Navbar />
             <CommandPalette />
             <CartDrawer />
+            <StudioAIDrawer />
             {children}
           </CartProvider>
         </SmoothScroll>
