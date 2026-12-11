@@ -13,6 +13,7 @@ const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
   { label: "Collections", href: "/collections" },
+  { label: "Studio AI", href: "/studio-ai" },
   { label: "Journal", href: "/journal" },
   { label: "About", href: "/about" },
 ];

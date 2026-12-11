@@ -156,14 +156,40 @@ export default function CommandPalette() {
 
             <div data-lenis-prevent className="max-h-[60vh] overflow-y-auto p-2">
               {!query && (
-                <div className="p-8 text-center text-neutral-500 text-sm">
-                  Type a device name to see compatible KINETIC accessories.
+                <div className="p-6 text-center space-y-4">
+                  <p className="text-neutral-500 text-sm">
+                    Type a device name (e.g., MacBook, iPhone) or launch our AI Copilot &amp; Desk Audit.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsOpen(false);
+                      router.push('/studio-ai');
+                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#007AFF]/15 hover:bg-[#007AFF] border border-[#007AFF]/40 text-[#007AFF] hover:text-white text-xs font-mono uppercase tracking-widest transition-colors cursor-pointer"
+                  >
+                    <span>Open KINETIC Studio AI</span>
+                    <span>&rarr;</span>
+                  </button>
                 </div>
               )}
 
               {query && filteredResults.length === 0 && (
-                <div className="p-8 text-center text-neutral-500 text-sm">
-                  No devices found matching "{query}".
+                <div className="p-6 text-center space-y-4">
+                  <p className="text-neutral-500 text-sm">
+                    No preset device found matching &quot;{query}&quot;.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsOpen(false);
+                      router.push('/studio-ai');
+                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#007AFF]/15 hover:bg-[#007AFF] border border-[#007AFF]/40 text-[#007AFF] hover:text-white text-xs font-mono uppercase tracking-widest transition-colors cursor-pointer"
+                  >
+                    <span>Ask KINETIC Studio AI Instead</span>
+                    <span>&rarr;</span>
+                  </button>
                 </div>
               )}
 
