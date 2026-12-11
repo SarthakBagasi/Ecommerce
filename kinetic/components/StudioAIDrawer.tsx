@@ -108,13 +108,13 @@ export default function StudioAIDrawer() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", bounce: 0, duration: 0.35 }}
-              aria-label="KINETIC Studio AI Drawer"
+              aria-label="KINETIC AI Drawer"
               className="relative w-full max-w-2xl h-full bg-[#0B0C10] border-l border-white/10 shadow-2xl flex flex-col overflow-hidden"
             >
               <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#007AFF] block">
-                    KINETIC Studio AI
+                    KINETIC AI
                   </span>
                   <h2 className="text-base font-bold uppercase tracking-widest text-white">
                     Setup Copilot &amp; Desk Audit

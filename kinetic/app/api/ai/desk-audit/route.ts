@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
       (p) => `- slug: "${p.slug}" | name: "${p.name}" | $${p.price} | ${p.category}: ${p.description}`
     ).join("\n");
 
-    const prompt = `Analyze this workspace / desk / tech carry photo as a KINETIC Studios industrial hardware engineer.
+    const prompt = `Analyze this workspace / desk / tech carry photo as a KINETIC industrial hardware engineer.
 
 Available KINETIC products (you MUST pick only from these exact slugs):
 ${catalogPrompt}

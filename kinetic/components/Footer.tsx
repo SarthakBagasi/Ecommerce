@@ -46,8 +46,8 @@ export default function Footer() {
           
           {/* Brand & Newsletter Column */}
           <div className="lg:col-span-2">
-            <Link href="/" className="mb-6 block w-fit" aria-label="KINETIC Studios Home">
-              <Logo size="sm" showStudios />
+            <Link href="/" className="mb-6 block w-fit" aria-label="KINETIC Home">
+              <Logo size="sm" />
             </Link>
             
             <p className="text-neutral-400 font-light text-sm max-w-xs mb-8">
@@ -116,7 +116,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-white/10 gap-4">
           <p className="text-xs font-light text-neutral-600">
-            © {new Date().getFullYear()} KINETIC Studios. All rights reserved.
+            © {new Date().getFullYear()} KINETIC. All rights reserved.
           </p>
           
           <div className="flex items-center gap-6">

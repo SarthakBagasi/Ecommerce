@@ -7,7 +7,7 @@ const TERMS_SECTIONS = [
   {
     title: "1. Acceptance of Terms",
     body: [
-      "By accessing or purchasing from KINETIC Studios, you agree to be bound by these Terms of Service and our Privacy Policy. If you do not agree with these terms, please discontinue use of the platform.",
+      "By accessing or purchasing from KINETIC, you agree to be bound by these Terms of Service and our Privacy Policy. If you do not agree with these terms, please discontinue use of the platform.",
     ],
   },
   {
@@ -32,7 +32,7 @@ const TERMS_SECTIONS = [
   {
     title: "5. Intellectual Property & Limitation of Liability",
     body: [
-      "All industrial designs, product photography, software, trademarks, and editorial content on this site belong to KINETIC Studios. To the maximum extent permitted by law, KINETIC Studios is not liable for indirect or consequential damages arising from hardware misuse.",
+      "All industrial designs, product photography, software, trademarks, and editorial content on this site belong to KINETIC. To the maximum extent permitted by law, KINETIC is not liable for indirect or consequential damages arising from hardware misuse.",
     ],
   },
 ];
@@ -52,7 +52,7 @@ export default function TermsPage() {
           </h1>
           <div className="w-16 h-[1px] bg-[#007AFF] mx-auto" />
           <p className="text-neutral-400 font-light text-base max-w-xl mx-auto">
-            Last updated: November 2026. Governing conditions for using the KINETIC Studios platform and purchasing hardware.
+            Last updated: November 2026. Governing conditions for using the KINETIC platform and purchasing hardware.
           </p>
         </motion.div>
 

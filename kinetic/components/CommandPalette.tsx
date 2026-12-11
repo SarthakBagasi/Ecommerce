@@ -168,7 +168,7 @@ export default function CommandPalette() {
                     }}
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#007AFF]/15 hover:bg-[#007AFF] border border-[#007AFF]/40 text-[#007AFF] hover:text-white text-xs font-mono uppercase tracking-widest transition-colors cursor-pointer"
                   >
-                    <span>Open KINETIC Studio AI</span>
+                    <span>Open KINETIC AI</span>
                     <span>&rarr;</span>
                   </button>
                 </div>
@@ -187,7 +187,7 @@ export default function CommandPalette() {
                     }}
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#007AFF]/15 hover:bg-[#007AFF] border border-[#007AFF]/40 text-[#007AFF] hover:text-white text-xs font-mono uppercase tracking-widest transition-colors cursor-pointer"
                   >
-                    <span>Ask KINETIC Studio AI Instead</span>
+                    <span>Ask KINETIC AI Instead</span>
                     <span>&rarr;</span>
                   </button>
                 </div>

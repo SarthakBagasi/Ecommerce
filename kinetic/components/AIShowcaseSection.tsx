@@ -42,7 +42,7 @@ export default function AIShowcaseSection() {
           href="/studio-ai"
           className="text-xs font-mono uppercase tracking-widest text-neutral-400 hover:text-[#007AFF] transition-colors w-fit"
         >
-          Open Full Studio AI &rarr;
+          Open Full KINETIC AI &rarr;
         </Link>
       </div>
 

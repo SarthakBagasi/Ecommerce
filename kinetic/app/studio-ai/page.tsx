@@ -15,7 +15,7 @@ export default function StudioAIPage() {
         >
           <span className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.25em] text-[#007AFF]">
             <span className="w-2 h-2 rounded-full bg-[#007AFF] animate-pulse" />
-            KINETIC Studio AI
+            KINETIC AI
           </span>
           <h1 className="text-3xl md:text-5xl font-bold uppercase tracking-tight text-white">
             Your Personal Setup Advisor

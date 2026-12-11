@@ -1,6 +1,6 @@
-# KINETIC Studios
+# KINETIC
 
-Next.js App Router storefront for **KINETIC Studios** minimalist tech accessories.
+Next.js App Router storefront for **KINETIC** minimalist tech accessories.
 
 See the [repository README](../README.md) for the full feature overview, architecture, and environment configuration.
 

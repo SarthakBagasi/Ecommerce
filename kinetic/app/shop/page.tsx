@@ -117,7 +117,7 @@ function ShopContent() {
             <div className="mb-8 p-4 sm:p-5 rounded-2xl bg-[#090A0F]/80 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#007AFF] block">
-                  KINETIC Studio AI
+                  KINETIC AI
                 </span>
                 <p className="text-sm text-neutral-300 font-light">
                   Unsure what fits your laptop or desk? Let our AI build a kit or scan a photo of your setup.

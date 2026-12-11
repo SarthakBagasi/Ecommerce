@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="./kinetic/app/icon.svg" alt="KINETIC Studios Logo" width="76" height="76" />
-  <h1>KINETIC STUDIOS</h1>
+  <img src="./kinetic/app/icon.svg" alt="KINETIC Logo" width="76" height="76" />
+  <h1>KINETIC</h1>
   <p><strong>Minimalist Tech Hardware &amp; Desk Ecosystem Storefront</strong></p>
   <p>Engineered for precision mobility — built with Next.js App Router, Supabase, Razorpay, Framer Motion, and Lenis.</p>
 
@@ -185,5 +185,5 @@ Visit [http://localhost:3000](http://localhost:3000).
 ---
 
 <div align="center">
-  <sub>Built for <b>KINETIC Studios</b> — Redefining Mobility.</sub>
+  <sub>Built for <b>KINETIC</b> — Redefining Mobility.</sub>
 </div>

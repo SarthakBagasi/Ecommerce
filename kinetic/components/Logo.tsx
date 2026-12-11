@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 
 type LogoProps = {
   size?: "sm" | "md";
-  showStudios?: boolean;
   animated?: boolean;
 };
 
@@ -38,7 +37,6 @@ export function LogoMark({ className }: { className?: string }) {
 
 export default function Logo({
   size = "md",
-  showStudios = true,
   animated = false,
 }: LogoProps) {
   const iconSize = size === "sm" ? "w-8 h-8" : "w-10 h-10";
@@ -81,11 +79,6 @@ export default function Logo({
         >
           Kinetic
         </span>
-        {showStudios && (
-          <span className="text-[0.55rem] tracking-[0.3em] font-light text-neutral-500 uppercase -mt-1 group-hover:text-kinetic-accent/80 transition-colors duration-500">
-            Studios
-          </span>
-        )}
       </div>
     </div>
   );

@@ -10,12 +10,12 @@ import { useLenis } from "lenis/react";
 import Logo from "@/components/Logo";
 
 const NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Shop", href: "/shop" },
-  { label: "Collections", href: "/collections" },
-  { label: "Studio AI", href: "/studio-ai" },
-  { label: "Journal", href: "/journal" },
-  { label: "About", href: "/about" },
+  { label: "Home", href: "/", highlight: false },
+  { label: "Shop", href: "/shop", highlight: false },
+  { label: "KINETIC AI", href: "/studio-ai", highlight: true },
+  { label: "Collections", href: "/collections", highlight: false },
+  { label: "Journal", href: "/journal", highlight: false },
+  { label: "About", href: "/about", highlight: false },
 ];
 
 const SECONDARY_LINKS = [
@@ -98,8 +98,8 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
           
           {/* Animated Logo */}
-          <Link href="/" aria-label="KINETIC Studios Home">
-            <Logo size="md" showStudios animated />
+          <Link href="/" aria-label="KINETIC Home">
+            <Logo size="md" animated />
           </Link>
 
           {/* Desktop Nav Links (Staggered) */}
@@ -111,11 +111,21 @@ export default function Navbar() {
           >
             {NAV_LINKS.map((item) => (
               <motion.div key={item.label} variants={itemVariants}>
-                <Link href={item.href} className="relative group/link px-2 py-1">
-                  <span className="group-hover/link:text-white transition-colors duration-300">{item.label}</span>
-                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-kinetic-accent group-hover/link:w-full transition-all duration-300 ease-out" />
-                  <span className="absolute inset-0 bg-kinetic-accent/10 blur-md opacity-0 group-hover/link:opacity-100 transition-opacity duration-300 -z-10 rounded-md" />
-                </Link>
+                {item.highlight ? (
+                  <Link
+                    href={item.href}
+                    className="relative inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#007AFF]/10 border border-[#007AFF]/35 text-[#F5F5F7] hover:bg-[#007AFF] hover:border-[#007AFF] hover:text-white transition-all duration-300 shadow-[0_0_20px_rgba(0,122,255,0.18)]"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#007AFF] animate-pulse" />
+                    <span>{item.label}</span>
+                  </Link>
+                ) : (
+                  <Link href={item.href} className="relative group/link px-2 py-1">
+                    <span className="group-hover/link:text-white transition-colors duration-300">{item.label}</span>
+                    <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-kinetic-accent group-hover/link:w-full transition-all duration-300 ease-out" />
+                    <span className="absolute inset-0 bg-kinetic-accent/10 blur-md opacity-0 group-hover/link:opacity-100 transition-opacity duration-300 -z-10 rounded-md" />
+                  </Link>
+                )}
               </motion.div>
             ))}
           </motion.nav>

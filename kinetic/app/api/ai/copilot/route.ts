@@ -7,7 +7,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 
 const MODEL_ID = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
-const SYSTEM_INSTRUCTION = `You are KINETIC Studio AI, a precision hardware engineering copilot for KINETIC Studios (minimalist USB-C hubs, GaN chargers, MagSafe stands, braided cables, and laptop protection).
+const SYSTEM_INSTRUCTION = `You are KINETIC AI, a precision hardware engineering copilot for KINETIC (minimalist USB-C hubs, GaN chargers, MagSafe stands, braided cables, and laptop protection).
 
 Catalog summary (always verify details using tools):
 ${CATALOG_PRODUCTS.map(

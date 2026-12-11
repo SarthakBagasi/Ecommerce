@@ -55,7 +55,7 @@ export default function PrivacyPage() {
           </h1>
           <div className="w-16 h-[1px] bg-[#007AFF] mx-auto" />
           <p className="text-neutral-400 font-light text-base max-w-xl mx-auto">
-            Last updated: November 2026. How KINETIC Studios collects, protects, and manages your personal data.
+            Last updated: November 2026. How KINETIC collects, protects, and manages your personal data.
           </p>
         </motion.div>
 
