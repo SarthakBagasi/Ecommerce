@@ -6,16 +6,15 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLenis } from "lenis/react";
 import StudioAIWorkspace from "@/components/StudioAIWorkspace";
+import { useStudioAI } from "@/context/StudioAIContext";
 import type { OpenStudioAIOptions } from "@/lib/ai-client";
 
 export default function StudioAIDrawer() {
   const [isOpen, setIsOpen] = useState(false);
-  const [initialTab, setInitialTab] = useState<"copilot" | "desk-audit">(
-    "copilot"
-  );
   const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
   const [pendingSampleUrl, setPendingSampleUrl] = useState<string | null>(null);
 
+  const { setActiveTab } = useStudioAI();
   const pathname = usePathname();
   const lenis = useLenis();
 
@@ -24,11 +23,11 @@ export default function StudioAIDrawer() {
       const custom = event as CustomEvent<OpenStudioAIOptions | undefined>;
       const detail = custom.detail;
       if (detail?.tab) {
-        setInitialTab(detail.tab);
+        setActiveTab(detail.tab);
       } else if (detail?.sampleImageUrl) {
-        setInitialTab("desk-audit");
-      } else {
-        setInitialTab("copilot");
+        setActiveTab("desk-audit");
+      } else if (detail?.prompt) {
+        setActiveTab("copilot");
       }
       if (detail?.prompt) {
         setPendingPrompt(detail.prompt);
@@ -41,7 +40,7 @@ export default function StudioAIDrawer() {
 
     window.addEventListener("open-studio-ai", handleOpen);
     return () => window.removeEventListener("open-studio-ai", handleOpen);
-  }, []);
+  }, [setActiveTab]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -78,7 +77,6 @@ export default function StudioAIDrawer() {
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.25 }}
             onClick={() => {
-              setInitialTab("copilot");
               setIsOpen(true);
             }}
             className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#0B0C10]/95 backdrop-blur-md border border-[#007AFF]/50 text-white shadow-[0_10px_35px_rgba(0,122,255,0.3)] hover:bg-[#007AFF] hover:border-[#007AFF] transition-all duration-300 cursor-pointer group"
@@ -155,13 +153,9 @@ export default function StudioAIDrawer() {
                 </div>
               </div>
 
-              <div
-                data-lenis-prevent
-                className="flex-1 overflow-y-auto p-5 sm:p-6"
-              >
+              <div className="flex-1 min-h-0">
                 <StudioAIWorkspace
                   mode="drawer"
-                  initialTab={initialTab}
                   pendingPrompt={pendingPrompt}
                   pendingSampleUrl={pendingSampleUrl}
                   onConsumePending={() => {

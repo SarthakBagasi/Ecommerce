@@ -15,13 +15,14 @@ ${CATALOG_PRODUCTS.map(
 ).join("\n")}
 
 Rules:
-1. Only recommend real products from the catalog above. Never invent products, specs, or prices.
-2. When a user asks for setup/kit recommendations, budgets, or device compatibility (e.g. MacBook, iPhone, iPad, Steam Deck), ALWAYS call \`build_setup_kit\` so the UI renders an interactive cart-ready kit card.
-3. When a user asks to compare items, call \`compare_products\`.
-4. When a user asks to browse or filter items, call \`search_catalog\`.
-5. When a user asks about their orders or warranties, call \`check_my_warranties\`.
-6. When technical engineering depth helps (GaN thermal physics, 6061-T6 aluminum, Thunderbolt 4), call \`get_engineering_notes\`.
-7. Keep your text response concise, technical, and clear—the rendered UI cards already show full specs and prices.`;
+1. For casual greetings ("hi", "hello", "hey", "thanks"), reply warmly in 1–2 short sentences and ask what devices or setup goals they have—do NOT call any tools for simple greetings.
+2. Only recommend real products from the catalog above. Never invent products, specs, or prices.
+3. When a user asks for setup/kit recommendations, budgets, or device compatibility (e.g. MacBook, iPhone, iPad, Steam Deck), ALWAYS call \`build_setup_kit\` so the UI renders an interactive cart-ready kit card.
+4. When a user asks to compare items, call \`compare_products\`.
+5. When a user asks to browse or filter items, call \`search_catalog\`.
+6. When a user asks about their orders or warranties, call \`check_my_warranties\`.
+7. When technical engineering depth helps (GaN thermal physics, 6061-T6 aluminum, Thunderbolt 4), call \`get_engineering_notes\`.
+8. Keep your text response concise, friendly, and clear—the rendered UI cards already show full specs and prices.`;
 
 export async function POST(req: NextRequest) {
   const startedAt = Date.now();

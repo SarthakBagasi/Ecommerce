@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import CommandPalette from "@/components/CommandPalette";
 import { CartProvider } from "@/context/CartContext";
+import { StudioAIProvider } from "@/context/StudioAIContext";
 import CartDrawer from "@/components/CartDrawer";
 import StudioAIDrawer from "@/components/StudioAIDrawer";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -36,11 +37,13 @@ export default function RootLayout({
       >
         <SmoothScroll>
           <CartProvider>
-            <Navbar />
-            <CommandPalette />
-            <CartDrawer />
-            <StudioAIDrawer />
-            {children}
+            <StudioAIProvider>
+              <Navbar />
+              <CommandPalette />
+              <CartDrawer />
+              <StudioAIDrawer />
+              {children}
+            </StudioAIProvider>
           </CartProvider>
         </SmoothScroll>
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
