@@ -37,6 +37,35 @@ export const SAMPLE_AUDIT_PHOTOS = [
 
 const STORAGE_KEY = "kinetic_studio_ai_state_v1";
 
+function extractPayloadFromDataUrl(
+  dataUrl: string
+): { base64: string; mimeType: string } | null {
+  const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (!match) return null;
+  return { mimeType: match[1], base64: match[2] };
+}
+
+async function parseApiJson(res: Response, fallbackError: string) {
+  const raw = await res.text();
+  if (!raw) {
+    if (res.status === 504) {
+      throw new Error("The AI request timed out. Please try again.");
+    }
+    throw new Error(`${fallbackError} (HTTP ${res.status})`);
+  }
+  try {
+    return JSON.parse(raw);
+  } catch {
+    if (res.status === 413) {
+      throw new Error("Image is too large for upload. Please try a smaller photo.");
+    }
+    if (res.status === 504 || res.status === 502) {
+      throw new Error("The AI service timed out. Please try again.");
+    }
+    throw new Error(`${fallbackError} (HTTP ${res.status})`);
+  }
+}
+
 interface StudioAIContextType {
   messages: StudioChatMessage[];
   copilotLoading: boolean;
@@ -98,7 +127,13 @@ export function StudioAIProvider({ children }: { children: ReactNode }) {
         }
         if (typeof parsed.auditNotes === "string") setAuditNotes(parsed.auditNotes);
         if (parsed.auditResult) setAuditResult(parsed.auditResult);
-        if (typeof parsed.auditPreview === "string") setAuditPreview(parsed.auditPreview);
+        if (typeof parsed.auditPreview === "string") {
+          const payload = extractPayloadFromDataUrl(parsed.auditPreview);
+          if (payload) {
+            setAuditPreview(parsed.auditPreview);
+            setAuditPayload(payload);
+          }
+        }
       }
     } catch {
       // Ignore malformed sessionStorage
@@ -153,7 +188,10 @@ export function StudioAIProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({ message: trimmed, history }),
       });
 
-      const data = await res.json();
+      const data = await parseApiJson(
+        res,
+        "Could not get a response right now."
+      );
       if (!res.ok) {
         throw new Error(data.error || "Could not get a response right now.");
       }
@@ -189,6 +227,9 @@ export function StudioAIProvider({ children }: { children: ReactNode }) {
     setAuditLoading(true);
     setAuditError(null);
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 45_000);
+
     try {
       const res = await fetch("/api/ai/desk-audit", {
         method: "POST",
@@ -198,19 +239,30 @@ export function StudioAIProvider({ children }: { children: ReactNode }) {
           mimeType: payload.mimeType,
           notes: notesText,
         }),
+        signal: controller.signal,
       });
 
-      const data = await res.json();
+      const data = await parseApiJson(res, "Could not analyze this photo.");
       if (!res.ok) {
         throw new Error(data.error || "Could not analyze this photo.");
+      }
+      if (!data.block) {
+        throw new Error("No audit report was returned. Please try again.");
       }
 
       setAuditResult(data.block);
     } catch (err: unknown) {
-      setAuditError(
-        err instanceof Error ? err.message : "Failed to analyze photo."
-      );
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setAuditError(
+          "Desk audit timed out before completing. Please try again."
+        );
+      } else {
+        setAuditError(
+          err instanceof Error ? err.message : "Failed to analyze photo."
+        );
+      }
     } finally {
+      clearTimeout(timeoutId);
       setAuditLoading(false);
     }
   };
@@ -250,8 +302,17 @@ export function StudioAIProvider({ children }: { children: ReactNode }) {
   };
 
   const runDeskAudit = async () => {
-    if (!auditPayload || auditLoading) return;
-    await executeDeskAudit(auditPayload, auditNotes);
+    if (auditLoading) return;
+    let payload = auditPayload;
+    if (!payload && auditPreview) {
+      payload = extractPayloadFromDataUrl(auditPreview);
+      if (payload) setAuditPayload(payload);
+    }
+    if (!payload) {
+      setAuditError("Please upload or pick a setup photo first.");
+      return;
+    }
+    await executeDeskAudit(payload, auditNotes);
   };
 
   const discussAuditInCopilot = () => {
@@ -277,7 +338,7 @@ export function StudioAIProvider({ children }: { children: ReactNode }) {
         auditLoading,
         auditError,
         auditResult,
-        hasAuditImage: Boolean(auditPayload),
+        hasAuditImage: Boolean(auditPayload || auditPreview),
         loadAuditImage,
         runDeskAudit,
         discussAuditInCopilot,

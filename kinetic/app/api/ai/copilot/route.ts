@@ -6,6 +6,8 @@ import type { CopilotHistoryTurn, GenerativeBlock } from "@/lib/ai-types";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { formatGeminiError, generateWithFallback } from "@/lib/ai-gemini";
 
+export const maxDuration = 60;
+
 const SYSTEM_INSTRUCTION = `You are KINETIC AI, a precision hardware engineering copilot for KINETIC (minimalist USB-C hubs, GaN chargers, MagSafe stands, braided cables, and laptop protection).
 
 Catalog summary (always verify details using tools):

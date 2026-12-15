@@ -6,10 +6,12 @@ import {
 
 const FALLBACK_FLASH_MODELS = [
   "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
   "gemini-3.5-flash",
   "gemini-3.6-flash",
-  "gemini-3.1-flash-lite",
 ];
+
+const PER_ATTEMPT_TIMEOUT_MS = 14_000;
 
 function getCandidateModels(): string[] {
   const configured = process.env.GEMINI_MODEL?.trim();
@@ -30,7 +32,11 @@ function isRetryableGeminiError(error: unknown): boolean {
     msg.includes("overloaded") ||
     msg.includes("resource_exhausted") ||
     msg.includes("quota") ||
-    msg.includes("not_found")
+    msg.includes("not_found") ||
+    msg.includes("timeout") ||
+    msg.includes("timed out") ||
+    msg.includes("deadline_exceeded") ||
+    msg.includes("aborted")
   );
 }
 
@@ -43,11 +49,20 @@ export async function generateWithFallback(
 
   for (let i = 0; i < models.length; i++) {
     const model = models[i];
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const response = await ai.models.generateContent({
-        ...params,
-        model,
-      });
+      const response = await Promise.race([
+        ai.models.generateContent({
+          ...params,
+          model,
+        }),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () => reject(new Error(`Gemini request timeout on ${model}`)),
+            PER_ATTEMPT_TIMEOUT_MS
+          );
+        }),
+      ]);
       return { response, modelUsed: model };
     } catch (err) {
       lastError = err;
@@ -59,7 +74,9 @@ export async function generateWithFallback(
       if (!shouldRetry) {
         throw err;
       }
-      await new Promise((resolve) => setTimeout(resolve, 350));
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 
@@ -95,6 +112,18 @@ export function formatGeminiError(error: unknown): {
       status: 503,
       message:
         "KINETIC AI is experiencing high demand right now. Please try again in a few seconds.",
+    };
+  }
+
+  if (
+    lower.includes("timeout") ||
+    lower.includes("timed out") ||
+    lower.includes("deadline_exceeded")
+  ) {
+    return {
+      status: 504,
+      message:
+        "The AI model took too long to respond. Please try again.",
     };
   }
 

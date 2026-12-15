@@ -66,11 +66,21 @@ export default function StudioAIWorkspace({
 
   const [input, setInput] = useState("");
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const auditResultRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages, copilotLoading]);
+
+  useEffect(() => {
+    if (auditResult) {
+      auditResultRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+    }
+  }, [auditResult]);
 
   // Handle deep-linked prompts or sample images triggered from other pages
   useEffect(() => {
@@ -439,8 +449,15 @@ export default function StudioAIWorkspace({
             </div>
           </div>
 
+          {auditLoading && (
+            <div className="p-5 rounded-2xl bg-white/[0.02] border border-[#007AFF]/30 flex items-center gap-3 text-xs text-neutral-300">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#007AFF] animate-pulse flex-shrink-0" />
+              <span>Scanning desk hardware, layout ergonomics, and matching KINETIC upgrades...</span>
+            </div>
+          )}
+
           {auditResult && (
-            <div className="space-y-3">
+            <div ref={auditResultRef} className="space-y-3">
               <div className="flex justify-end">
                 <button
                   type="button"

@@ -7,7 +7,36 @@ import type { DeskAuditRecommendation, GenerativeBlock } from "@/lib/ai-types";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { formatGeminiError, generateWithFallback } from "@/lib/ai-gemini";
 
+export const maxDuration = 60;
+
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+
+function parseAuditJson(rawText: string | undefined): RawDeskAuditResponse | null {
+  const trimmed = (rawText || "").trim();
+  if (!trimmed) return null;
+
+  const cleaned = trimmed
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+
+  try {
+    return JSON.parse(cleaned) as RawDeskAuditResponse;
+  } catch {
+    const firstBrace = cleaned.indexOf("{");
+    const lastBrace = cleaned.lastIndexOf("}");
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      try {
+        return JSON.parse(
+          cleaned.slice(firstBrace, lastBrace + 1)
+        ) as RawDeskAuditResponse;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
 
 type RawDeskAuditResponse = {
   workspaceStyle: "Desk Zero" | "Nomad Pack" | "Hybrid Studio";
@@ -143,7 +172,17 @@ Instructions:
       },
     });
 
-    const parsed = JSON.parse(response.text || "{}") as RawDeskAuditResponse;
+    const parsed = parseAuditJson(response.text);
+    if (!parsed) {
+      console.error("Desk Audit returned non-JSON payload:", response.text);
+      return NextResponse.json(
+        {
+          error:
+            "Desk Audit received an unexpected AI response format. Please try again.",
+        },
+        { status: 502 }
+      );
+    }
 
     // Ground every recommendation strictly against CATALOG_PRODUCTS
     const seenIds = new Set<number>();
@@ -191,8 +230,12 @@ Instructions:
       summary:
         parsed.summary ||
         "Hardware audit complete with tailored KINETIC recommendations.",
-      detectedDevices: (parsed.detectedDevices || []).slice(0, 8),
-      findings: (parsed.findings || []).slice(0, 6),
+      detectedDevices: Array.isArray(parsed.detectedDevices)
+        ? parsed.detectedDevices.slice(0, 8)
+        : [],
+      findings: Array.isArray(parsed.findings)
+        ? parsed.findings.slice(0, 6)
+        : [],
       recommendations: recommendations.slice(0, 4),
       totalUsd,
       totalInr,
