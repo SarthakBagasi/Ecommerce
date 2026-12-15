@@ -5,19 +5,21 @@ import {
 } from "@google/genai";
 
 const FALLBACK_FLASH_MODELS = [
-  "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",
+  "gemini-3.5-flash-lite",
   "gemini-3.5-flash",
   "gemini-3.6-flash",
 ];
 
 const PER_ATTEMPT_TIMEOUT_MS = 14_000;
 
-function getCandidateModels(): string[] {
+function getCandidateModels(preferredModel?: string): string[] {
   const configured = process.env.GEMINI_MODEL?.trim();
-  const list = configured
-    ? [configured, ...FALLBACK_FLASH_MODELS]
-    : FALLBACK_FLASH_MODELS;
+  const list = [
+    ...(preferredModel ? [preferredModel] : []),
+    ...(configured ? [configured] : []),
+    ...FALLBACK_FLASH_MODELS,
+  ];
   return Array.from(new Set(list));
 }
 
@@ -42,9 +44,10 @@ function isRetryableGeminiError(error: unknown): boolean {
 
 export async function generateWithFallback(
   ai: GoogleGenAI,
-  params: Omit<GenerateContentParameters, "model">
+  params: Omit<GenerateContentParameters, "model">,
+  preferredModel?: string
 ): Promise<{ response: GenerateContentResponse; modelUsed: string }> {
-  const models = getCandidateModels();
+  const models = getCandidateModels(preferredModel);
   let lastError: unknown;
 
   for (let i = 0; i < models.length; i++) {

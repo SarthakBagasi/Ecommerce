@@ -8,6 +8,38 @@ import { formatGeminiError, generateWithFallback } from "@/lib/ai-gemini";
 
 export const maxDuration = 60;
 
+const SIMPLE_GREETING_RE =
+  /^(hi|hello|hey|yo|hiya|sup|good\s+(morning|afternoon|evening)|thanks|thank\s+you)[!.?\s]*$/i;
+
+function buildFastToolReply(blocks: GenerativeBlock[]): string {
+  const parts: string[] = [];
+  for (const block of blocks) {
+    if (block.type === "kit") {
+      const names = block.items.map((i) => i.product.name).join(" + ");
+      parts.push(
+        block.rationale
+          ? `${block.title} (${names}) — ${block.rationale}`
+          : `Assembled **${block.title}** (${names}) at $${block.totalUsd} USD.`
+      );
+    } else if (block.type === "comparison") {
+      const names = block.products.map((p) => p.name).join(" vs ");
+      parts.push(`Here is the side-by-side comparison for ${names}.`);
+    } else if (block.type === "products") {
+      const names = block.products.map((p) => p.name).join(", ");
+      parts.push(`Found ${block.products.length} matching items: ${names}.`);
+    } else if (block.type === "warranties") {
+      parts.push(
+        block.authenticated
+          ? block.devices.length > 0
+            ? `Found ${block.devices.length} registered device(s) in your Digital Vault.`
+            : "Your Digital Vault has no registered orders yet."
+          : "Please sign in to inspect your registered hardware and 2-year Digital Vault warranties."
+      );
+    }
+  }
+  return parts.join(" ");
+}
+
 const SYSTEM_INSTRUCTION = `You are KINETIC AI, a precision hardware engineering copilot for KINETIC (minimalist USB-C hubs, GaN chargers, MagSafe stands, braided cables, and laptop protection).
 
 Catalog summary (always verify details using tools):
@@ -79,18 +111,28 @@ export async function POST(req: NextRequest) {
     const blocks: GenerativeBlock[] = [];
     const toolsUsed: string[] = [];
     let finalReply = "";
-    let activeModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+    let activeModel = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+    const isGreetingOnly = SIMPLE_GREETING_RE.test(message);
 
     // Bounded multi-step tool-calling loop
     for (let step = 0; step < 4; step++) {
-      const { response, modelUsed } = await generateWithFallback(ai, {
-        contents,
-        config: {
-          systemInstruction: SYSTEM_INSTRUCTION,
-          tools: [{ functionDeclarations: COPILOT_TOOL_DECLARATIONS }],
-          temperature: 0.3,
+      const { response, modelUsed } = await generateWithFallback(
+        ai,
+        {
+          contents,
+          config: {
+            systemInstruction: SYSTEM_INSTRUCTION,
+            ...(isGreetingOnly
+              ? { maxOutputTokens: 160 }
+              : {
+                  tools: [{ functionDeclarations: COPILOT_TOOL_DECLARATIONS }],
+                  maxOutputTokens: 500,
+                }),
+            temperature: 0.3,
+          },
         },
-      });
+        step > 0 ? activeModel : undefined
+      );
       activeModel = modelUsed;
 
       const functionCalls = response.functionCalls;
@@ -105,6 +147,7 @@ export async function POST(req: NextRequest) {
       }
 
       const responseParts = [];
+      let needsFollowUp = false;
       for (const call of functionCalls) {
         const toolName = call.name || "";
         if (!toolName) continue;
@@ -119,12 +162,25 @@ export async function POST(req: NextRequest) {
           blocks.push(executed.block);
         }
 
+        if (
+          toolName === "get_engineering_notes" ||
+          Boolean(executed.result?.error) ||
+          !executed.block
+        ) {
+          needsFollowUp = true;
+        }
+
         responseParts.push({
           functionResponse: {
             name: toolName,
             response: executed.result,
           },
         });
+      }
+
+      if (!needsFollowUp && blocks.length > 0) {
+        finalReply = response.text?.trim() || buildFastToolReply(blocks);
+        break;
       }
 
       contents.push({
