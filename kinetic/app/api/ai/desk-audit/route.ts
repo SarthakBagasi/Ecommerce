@@ -5,8 +5,8 @@ import { resolveCatalogProduct } from "@/lib/ai-tools";
 import { convertUsdToInr, getUsdToInrRate } from "@/lib/currency";
 import type { DeskAuditRecommendation, GenerativeBlock } from "@/lib/ai-types";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { formatGeminiError, generateWithFallback } from "@/lib/ai-gemini";
 
-const MODEL_ID = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
 type RawDeskAuditResponse = {
@@ -82,8 +82,7 @@ Instructions:
 3. Recommend 2 to 4 KINETIC products using ONLY the exact \`slug\` values listed above, explaining specifically how each item upgrades the setup shown in the photo.`;
 
     const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.generateContent({
-      model: MODEL_ID,
+    const { response, modelUsed } = await generateWithFallback(ai, {
       contents: [
         {
           role: "user",
@@ -203,25 +202,14 @@ Instructions:
     return NextResponse.json({
       block,
       latencyMs: Date.now() - startedAt,
-      model: MODEL_ID,
+      model: modelUsed,
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "Failed to analyze desk photo";
-    const status =
-      message.includes("429") || message.toLowerCase().includes("quota")
-        ? 429
-        : 500;
-
     console.error("Desk Audit AI error:", error);
+    const formatted = formatGeminiError(error);
     return NextResponse.json(
-      {
-        error:
-          status === 429
-            ? "Gemini free-tier quota limit reached. Please wait a minute and try again."
-            : message,
-      },
-      { status }
+      { error: formatted.message },
+      { status: formatted.status }
     );
   }
 }

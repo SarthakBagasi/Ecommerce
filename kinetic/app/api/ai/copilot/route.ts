@@ -4,8 +4,7 @@ import { CATALOG_PRODUCTS } from "@/lib/products";
 import { COPILOT_TOOL_DECLARATIONS, executeCopilotTool } from "@/lib/ai-tools";
 import type { CopilotHistoryTurn, GenerativeBlock } from "@/lib/ai-types";
 import { checkRateLimit } from "@/lib/rate-limit";
-
-const MODEL_ID = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+import { formatGeminiError, generateWithFallback } from "@/lib/ai-gemini";
 
 const SYSTEM_INSTRUCTION = `You are KINETIC AI, a precision hardware engineering copilot for KINETIC (minimalist USB-C hubs, GaN chargers, MagSafe stands, braided cables, and laptop protection).
 
@@ -78,11 +77,11 @@ export async function POST(req: NextRequest) {
     const blocks: GenerativeBlock[] = [];
     const toolsUsed: string[] = [];
     let finalReply = "";
+    let activeModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
     // Bounded multi-step tool-calling loop
     for (let step = 0; step < 4; step++) {
-      const response = await ai.models.generateContent({
-        model: MODEL_ID,
+      const { response, modelUsed } = await generateWithFallback(ai, {
         contents,
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
@@ -90,6 +89,7 @@ export async function POST(req: NextRequest) {
           temperature: 0.3,
         },
       });
+      activeModel = modelUsed;
 
       const functionCalls = response.functionCalls;
       if (!functionCalls || functionCalls.length === 0) {
@@ -140,24 +140,14 @@ export async function POST(req: NextRequest) {
       blocks,
       toolsUsed: Array.from(new Set(toolsUsed)),
       latencyMs: Date.now() - startedAt,
-      model: MODEL_ID,
+      model: activeModel,
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "Failed to run AI copilot";
-    const status = message.includes("429") || message.toLowerCase().includes("quota")
-      ? 429
-      : 500;
-
     console.error("AI Copilot error:", error);
+    const formatted = formatGeminiError(error);
     return NextResponse.json(
-      {
-        error:
-          status === 429
-            ? "Gemini free-tier quota limit reached. Please wait a minute and try again."
-            : message,
-      },
-      { status }
+      { error: formatted.message },
+      { status: formatted.status }
     );
   }
 }
